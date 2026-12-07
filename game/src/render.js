@@ -22,11 +22,24 @@ export function gambarSemua(ctx, state, tribun) {
   ctx.fillStyle = '#101418';
   ctx.fillRect(0, 0, 1280, 720);
   ctx.translate(g.x, g.y);
-  gambarTribun(ctx, tribun, state.waktu, state.sorak);
+  gambarTribun(ctx, tribun, state.waktu, state.sorak, state.sorakLedakan);
   gambarLapangan(ctx);
   // pemain diurutkan menurut y supaya yang depan menimpa yang belakang
   const urut = [...state.pemain].sort((a, b) => a.y - b.y);
   for (const p of urut) gambarPemain(ctx, p, p === state.kendali, state.waktu);
+  // garis umpan memimpin: jalur umpan terbaik pembawa bola, putus-putus emas
+  const pembawa = state.bola.pemilik;
+  if (pembawa && pembawa.sasaranUmpan && state.fase === 'main') {
+    const s = pembawa.sasaranUmpan;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,197,61,0.9)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(pembawa.x, pembawa.y); ctx.lineTo(s.x, s.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(s.x, s.y, 13, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   gambarBola(ctx, state.bola);
   JUS.gambarEfek(ctx);
   ctx.restore();
@@ -65,11 +78,19 @@ function gambarHUD(ctx, state) {
   ctx.font = 'bold 10px system-ui, sans-serif';
   ctx.fillText(state.fase === 'main' || state.fase === 'gol' ? `BABAK ${state.babak}` : '—', 904, 45);
 
-  // meter GELORA (momentum penonton) kiri atas
+  // meter GELORA (momentum penonton) kiri atas — berpendar emas saat momentum tinggi
   ctx.textAlign = 'left';
   ctx.fillStyle = '#dfe7ef';
   ctx.font = 'bold 13px system-ui, sans-serif';
   ctx.fillText('GELORA PENONTON', 16, 22);
+  if (state.gelora >= 50) {
+    ctx.save();
+    ctx.shadowColor = '#ffc53d';
+    ctx.shadowBlur = 16 + 6 * Math.sin(state.waktu * 5);
+    ctx.fillStyle = 'rgba(255,197,61,0.35)';
+    ctx.fillRect(14, 26, 244, 18);
+    ctx.restore();
+  }
   ctx.fillStyle = '#39424d';
   ctx.fillRect(16, 28, 240, 14);
   const gw = 240 * state.gelora / 100;

@@ -6,7 +6,7 @@
 import { LAPANGAN as L, TIM, ANGKA } from './config.js';
 import { buatBola, sepakMula, tendangBola, majuBola } from './ball.js';
 import { buatPemain, aturUlangPosisi, gerakKe, lajuEfektif } from './players.js';
-import { keputusanPembawa, targetTanpaBola, lawanTerdekat } from './ai.js';
+import { keputusanPembawa, targetTanpaBola, lawanTerdekat, kawanTerbaikUntukUmpan } from './ai.js';
 import { buatAcak } from './random.js';
 import { JUS } from './jus.js';
 import { SUARA } from './audio.js';
@@ -217,6 +217,13 @@ export function langkah(state, dt, masukan) {
   kendalikanManusia(state, dt, masukan);
   jalankanAI(state, dt);
   perbaruiPemain(state, dt);
+
+  // sasaran umpan terbaik pembawa bola (digambar render.js sebagai garis memimpin)
+  if (bola.pemilik && bola.pemilik.peran !== 'KIPER') {
+    const kawan = state.pemain.filter(k => k.tim === bola.pemilik.tim);
+    const lawan = state.pemain.filter(k => k.tim !== bola.pemilik.tim);
+    bola.pemilik.sasaranUmpan = kawanTerbaikUntukUmpan(bola.pemilik, kawan, lawan);
+  }
 
   // rebut bola bebas
   if (!bola.pemilik && bola.lepasTimer <= 0 && bola.z < 0.45) {

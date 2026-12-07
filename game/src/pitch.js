@@ -22,12 +22,14 @@ export function buatTribun(acak) {
   return { titik };
 }
 
-export function gambarTribun(ctx, tribun, waktu, sorak) {
+export function gambarTribun(ctx, tribun, waktu, sorak, ledakan = 0) {
   ctx.fillStyle = '#232a33';
   ctx.fillRect(0, 52, 1280, 44);
   ctx.fillRect(0, 668, 1280, 52);
+  // saat ledakan (baru gol): seluruh tribun melompat tinggi bersamaan
+  const tinggi = 7 + ledakan * 10;
   for (const t of tribun.titik) {
-    const lompat = sorak > 0.03 ? Math.abs(Math.sin(waktu * t.cepat + t.fase)) * 7 * sorak : 0;
+    const lompat = sorak > 0.03 ? Math.abs(Math.sin(waktu * t.cepat + t.fase)) * tinggi * Math.max(sorak, ledakan > 0 ? 0.9 : 0) : 0;
     ctx.fillStyle = t.warna;
     ctx.fillRect(t.x, t.y - lompat, 5, 5);
   }

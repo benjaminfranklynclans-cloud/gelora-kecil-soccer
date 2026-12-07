@@ -117,6 +117,11 @@ export function gambarPemain(ctx, p, terkendali, waktu) {
   ctx.fillRect(p.x - lebar / 2, p.y - 36, lebar, 13);
   ctx.fillStyle = terkendali ? '#ffc53d' : '#eef3f7';
   ctx.fillText(teks, p.x, p.y - 26);
+  // batang stamina mini di bawah kaki — sistem stamina terbaca di SEMUA bingkai
+  ctx.fillStyle = 'rgba(8,12,16,0.6)';
+  ctx.fillRect(p.x - 11, p.y + 17, 22, 4);
+  ctx.fillStyle = p.stamina >= 55 ? '#6bf178' : p.stamina >= ANGKA.staminaLoyo ? '#ffc53d' : '#ff5964';
+  ctx.fillRect(p.x - 10, p.y + 18, 20 * p.stamina / 100, 2);
   // penanda stamina loyo: ikon tetes berkedip
   if (p.stamina < ANGKA.staminaLoyo) {
     const kedip = 0.55 + 0.45 * Math.sin(waktu * 7 + p.indeks);
